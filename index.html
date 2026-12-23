@@ -985,7 +985,7 @@ body.has-active-overlay .toast-stack {
 </div>
 <script>
 (function () {
-  const GATE_BACKEND = 'https://dolphineducation-backend.onrender.com';
+  const GATE_BACKEND = 'https://dolphineducation-api.minehutgamer727.workers.dev';
   const gate = document.getElementById('authGate');
   const openBtn = document.getElementById('authGateOpenBtn');
   const formWrap = document.getElementById('authGateFormWrap');
@@ -1137,7 +1137,6 @@ body.has-active-overlay .toast-stack {
     <div class="sidebar-label">Tools</div>
     <button onclick="openSidebarTool('file','tools/widget-suggestions.html')">Suggestions</button>
     <button onclick="openSidebarTool('file','tools/changelog.html')">Changelog</button>
-    <button onclick="openBetaFeatures()">Disable Securly</button>
   </div>
 
   <div class="sidebar-section" id="ownerToolsSection" style="display:none;">
@@ -2511,7 +2510,7 @@ async function openGame(url) {
   }
 }
 
-/* GN GAMES — dynamically populate the Games grid from gn-math's catalog */
+/* GN GAMES — dynamically populate the Games grid from gn-math's catalog
 async function loadGnGamesCards() {
   return;
   const GN_ZONES_URL = "https://cdn.jsdelivr.net/gh/dolphineducation/gn-assets@main/zones.json";
@@ -2580,11 +2579,11 @@ async function loadGnGamesCards() {
   });
 
   grid.insertBefore(fragment, grid.firstElementChild);
-}
+}*/
 
 /* OPEN GN GAME — GN Games are hosted HTML mirrored on the author's own
    CDN. Most embed fine in the normal game overlay; a few (external links,
-   or YouTube Playables) need to open in a new tab instead. */
+   or YouTube Playables) need to open in a new tab instead. 
 async function openGnGame(url, isExternal) {
   if (isExternal) {
     window.open(url, "_blank");
@@ -2600,7 +2599,7 @@ async function openGnGame(url, isExternal) {
   } catch (e) {}
   overlay.style.display = "flex";
   openGame(url);
-}
+}*/
 
 /* OPEN SHOW */
 
@@ -3158,7 +3157,7 @@ window.addEventListener("message", event => {
 // ================================================================
 // CONFIG
 // ================================================================
-const BACKEND = 'https://dolphineducation-backend.onrender.com'; // replace with your Render URL
+const BACKEND = 'https://dolphineducation-api.minehutgamer727.workers.dev'; // replace with your Render URL
 syncStoredProfileFromServer();
 
 // ================================================================
@@ -3645,7 +3644,6 @@ async function initUserData() {
 }
 
 (async function bootstrapContent() {
-  await loadGnGamesCards();
   cards = document.querySelectorAll(".card");
   attachAllCardClickListeners();
   await initUserData();
