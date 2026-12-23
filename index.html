@@ -1541,7 +1541,7 @@ body.has-active-overlay .toast-stack {
 </div>
 
 <div class="homepage-chat-dock is-collapsed" id="homeChatDock">
-  <iframe id="miniFriendsFrame" src="tools/widget-friends-mini.html" title="Friends and groups"></iframe>
+  <iframe id="miniFriendsFrame" src="tools/widget-friends-mini.html" title="Friends and groups" scrolling="no"></iframe>
 </div>
 
 <div class="modal-backdrop" id="socialModal" aria-hidden="true">
@@ -3182,6 +3182,12 @@ let notificationPollInFlight = false;
 const notifiedMessageIds = new Set();
 const MAX_NOTIFIED_MESSAGE_IDS = 500;
 
+function clearStaleAuth() {
+  localStorage.removeItem("jmg_token");
+  localStorage.removeItem("jmg_username");
+  localStorage.removeItem("jmg_user_role");
+}
+
 function authHeaders() {
   const token = localStorage.getItem("jmg_token");
   return token ? { Authorization: `Bearer ${token}` } : null;
@@ -3192,7 +3198,7 @@ async function updatePresence(status = "online", activity = currentPresenceActiv
   if (!headers) return;
 
   try {
-    await fetch(`${BACKEND}/presence`, {
+    const res = await fetch(`${BACKEND}/presence`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -3201,6 +3207,7 @@ async function updatePresence(status = "online", activity = currentPresenceActiv
       body: JSON.stringify({ status, activity }),
       keepalive: true
     });
+    if (res.status === 401) clearStaleAuth();
   } catch {}
 }
 
@@ -3239,6 +3246,10 @@ function setsEqual(a, b) {
 
 async function fetchJson(url, options = {}) {
   const response = await fetch(url, options);
+  if (response.status === 401) {
+    clearStaleAuth();
+    return null;
+  }
   if (!response.ok) return null;
   return response.json();
 }

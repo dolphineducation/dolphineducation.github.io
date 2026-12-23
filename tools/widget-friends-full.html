@@ -536,9 +536,18 @@ html.row-mode .fl-loading {
   }
 
   async function load() {
-    if (!token || !me) { renderGrid(); return; }
+    const activeToken = localStorage.getItem('jmg_token');
+    const activeMe    = localStorage.getItem('jmg_username');
+    if (!activeToken || !activeMe) { renderGrid(); return; }
     try {
-      const fr = await fetch(`${BACKEND}/friends`, { headers:{ Authorization:`Bearer ${token}` } });
+      const fr = await fetch(`${BACKEND}/friends`, { headers:{ Authorization:`Bearer ${activeToken}` } });
+      if (fr.status === 401) {
+        localStorage.removeItem('jmg_token');
+        localStorage.removeItem('jmg_username');
+        allFriends = []; incomingRequests = []; outgoingRequests = [];
+        renderGrid();
+        return;
+      }
       const fd = await fr.json();
   
       // Merge profiles from the /friends response — no extra fetches needed for these

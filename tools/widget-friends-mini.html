@@ -23,10 +23,12 @@
   --text:     #eaf6fb;
   --muted:    #8fbcd4;
 }
+html, body { height: 100%; overflow: hidden; }
 body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); }
 
 #jmg-mini-friends {
-  width: 260px;
+  width: 100%;
+  height: 100%;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 8px;
@@ -58,7 +60,7 @@ body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--t
   display: inline-block;
   margin-right: 6px;
 }
-.mf-list { overflow-y: auto; max-height: 340px; }
+.mf-list { flex: 1; min-height: 0; overflow-y: auto; max-height: 340px; }
 .mf-list::-webkit-scrollbar { width: 3px; }
 .mf-list::-webkit-scrollbar-thumb { background: #4b4e57; border-radius: 2px; }
 .mf-item {
@@ -320,18 +322,27 @@ body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--t
   
     try {
       let data;
-      if (token && me) {
+      const activeToken = localStorage.getItem('jmg_token');
+      const activeMe    = localStorage.getItem('jmg_username');
+      if (activeToken && activeMe) {
         const r = await fetch(`${BACKEND}/social/summary`, {
-          headers: { Authorization: `Bearer ${token}` }
+          headers: { Authorization: `Bearer ${activeToken}` }
         });
-        data = await r.json();
-      } else {
+        if (r.status === 401) {
+          localStorage.removeItem('jmg_token');
+          localStorage.removeItem('jmg_username');
+          data = null;
+        } else {
+          data = await r.json();
+        }
+      }
+      if (!data) {
         // Guests: just fetch global chat last message
         const r = await fetch(`${BACKEND}/chat`);
         const msgs = await r.json();
         data = { friends: [], groups: [], incoming: [], outgoing: [],
                  profiles: {}, dmLastMessages: {}, groupLastMessages: {},
-                 globalLastMessage: msgs.length ? msgs[msgs.length - 1] : null };
+                 globalLastMessage: Array.isArray(msgs) && msgs.length ? msgs[msgs.length - 1] : null };
       }
   
       profileCache = { ...profileCache, ...(data.profiles || {}) };
